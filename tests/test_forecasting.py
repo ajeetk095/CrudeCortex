@@ -7,8 +7,8 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from core.analytics import get_all
-from core.forecasting import (prepare_series, fit_forecasts, backtest,
+from crudecortex.research.analytics import get_all
+from crudecortex.research.forecasting import (prepare_series, fit_forecasts, backtest,
                               investment_signals, HORIZONS)
 
 

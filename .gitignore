@@ -7,3 +7,8 @@ __pycache__/
 venv/
 .ipynb_checkpoints/
 .DS_Store
+.pytest_cache/
+.ruff_cache/
+
+# notebook run artefacts
+notebooks/outputs/

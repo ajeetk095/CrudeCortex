@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from core.analytics import get_all, descriptive_statistics, normality_tests, risk_metrics, ljung_box, inferred_causality
+from crudecortex.research.analytics import get_all, descriptive_statistics, normality_tests, risk_metrics, ljung_box, inferred_causality
 
 EXPECTED = {
     "n_returns": 179, "mean_pct": 0.505, "std_pct": 10.714,

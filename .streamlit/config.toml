@@ -1,6 +1,6 @@
 [theme]
-primaryColor = "#E8842C"
-backgroundColor = "#FFFFFF"
+primaryColor = "#B84E12"
+backgroundColor = "#FBF9F5"
 secondaryBackgroundColor = "#F4F1EC"
 textColor = "#1A2733"
 font = "sans serif"
@@ -10,3 +10,7 @@ gatherUsageStats = false
 
 [server]
 enableXsrfProtection = true
+maxUploadSize = 5
+
+[client]
+toolbarMode = "minimal"

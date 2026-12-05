@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from core.analytics import (PROJECT_ROOT, build_research_data, data_dictionary_df)
+from crudecortex.research.analytics import (PROJECT_ROOT, build_research_data, data_dictionary_df)
 
 
 def main() -> None:

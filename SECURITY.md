@@ -1,44 +1,33 @@
 # Security Policy — CrudeCortex
 
-No application can honestly be guaranteed hack-proof. The objective is to
-minimise risk, test implemented controls and document residual weaknesses.
+No application can honestly be guaranteed hack-proof. The objective is to minimise risk, test implemented
+controls and document residual weaknesses.
 
 ## Implemented controls
 
 | Control | Implementation |
 |---|---|
-| Input protection | Widget-constrained parameters, strict types, bounded date ranges, pandas-only (no SQL string building), unexpected fields ignored |
-| Secret management | Env vars / `st.secrets` only; `.env.example` documents all keys; no credentials in repo or client bundle |
-| File protection | Documents served from whitelisted `documents/` only; no path traversal; no user uploads; no code execution from input; no pickle deserialisation |
-| Notebook protection | Bundled notebook is a static pre-executed export — viewing it never executes code |
-| Network | HTTPS enforced by host (Streamlit Cloud); XSRF protection on; telemetry off |
-| Errors & logging | Safe generic error messages; no stack traces or secrets surfaced |
-| Dependency hygiene | `pip-audit`, `bandit -r .`, `ruff check .` before each release; compatible pins |
-| Container (optional) | Non-root user, single exposed port 8501 |
+| Input protection | Widget-constrained parameters, hard bounds on paths/horizon/contracts, strict validation in `validate_config` / `validate_position`; pandas/NumPy only (no SQL/shell/eval) |
+| Contact form | Validation + length limits, CR/LF rejected (header injection), `EmailMessage` API, HTML-escaped body, consent + timing check, rate limits (3/10 min per session, 30/h global), TLS-verified SMTP (465), generic user-facing errors |
+| Secret management | Env vars / `st.secrets` only; Settings page shows presence booleans, never values; password never logged; `.env` and `secrets.toml` git-ignored |
+| Auto-reply abuse | Visitor acknowledgement e-mails **off by default** (would let anyone make the account mail a third party) |
+| File protection | Downloads served from the whitelisted `documents/` folder with real-path prefix check; no uploads; no pickle |
+| Network | HTTPS by host; XSRF protection on; telemetry off; external calls limited to Yahoo Finance / FRED with 5–10 s timeouts |
+| Errors & logging | Generic messages to users; provider errors reduced to exception class names |
+| Dependency hygiene | `pip-audit`, `bandit`, `ruff` in CI |
+| Container | Non-root user, single port, healthcheck, `.dockerignore` excludes secrets |
 
 ## Threat model (summary)
 
 | Threat | Vector | Mitigation | Status |
 |---|---|---|---|
-| Credential leak | committed keys | env/secrets only + `.gitignore` | ✅ tested |
-| Path traversal | document viewer | whitelist + filename normalisation | ✅ tested |
-| Injection | user input | no SQL/shell/eval paths exist | ✅ tested |
-| Malicious notebook | embedded JS/code | static export, no execution | ✅ by design |
-| Provider outage | data feeds | last-good-value fallback, no fabrication | ✅ by design |
-| Scraping / abuse | public app | public research data only, no auth surface | ⚠️ residual |
-| Rate abuse | request floods | host-level (Streamlit Cloud) | ⚠️ residual |
-
-## Checklist
-
-- [x] No hardcoded credentials
-- [x] `.env.example` complete; `.env` git-ignored
-- [x] Whitelisted directory for document serving
-- [x] No `eval` / `exec` / `pickle.loads` on untrusted data
-- [x] Safe error handling (generic messages)
-- [x] XSRF on, telemetry off
-- [x] Pinned-compatible dependencies
-- [x] Tests pass (`tests/test_reproduction.py`, `tests/test_security.py`)
+| Credential leak | committed keys | env/secrets only + `.gitignore` + repo scan test | ✅ tested |
+| Header / HTML injection | contact form | CR/LF rejection, `EmailMessage`, `html.escape` | ✅ tested |
+| Spam / mail-bombing | public form | per-session + global rate limits, no auto-reply | ✅ tested (per-process) |
+| Path traversal | document downloads | whitelist + realpath prefix check | ✅ by design |
+| Provider outage / bad data | market feeds | explicit OFFLINE state, no fabrication | ✅ tested |
+| Distributed abuse | public app | in-memory limits reset on restart and are per-process | ⚠️ residual — front with a WAF/CDN for scale |
+| Mailbox compromise | app password | revocable app password; rotate periodically | ⚠️ operational |
 
 ## Reporting
-
-Private disclosure via the repository's Security tab or the developer email.
+Private disclosure via the repository's Security tab or the developer e-mail.

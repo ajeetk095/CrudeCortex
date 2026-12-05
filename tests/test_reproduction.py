@@ -10,7 +10,7 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from core.analytics import (build_research_data, descriptive_statistics,
+from crudecortex.research.analytics import (build_research_data, descriptive_statistics,
                             normality_tests, risk_metrics, ljung_box,
                             inferred_causality, winsorise_3iqr, impute_missing)
 
@@ -93,17 +93,17 @@ def test_inferred_causality_structure(rd):
 def test_winsorisation_counts(rd):
     """Verify caps against the canonical raw CSV.
 
-    GDP_Growth: 9 capped values — matches the notebook baseline exactly
-    (fences ≈ notebook's reported [-4.12, 9.35] on the canonical quartiles).
-    VIX / IndustrialProd / OPEC_Prod / OECD_Demand caps reported in the
-    notebook correspond to an EARLIER collection session (26 missing
-    futures months); on the canonical CSV those series fall inside the
-    3×IQR fences. Documented as execution-session drift — see Page 4.
+    GDP_Growth (9) and VIX (2) match the notebook baseline exactly.
+    IndustrialProd / OPEC_Prod / OECD_Demand caps reported in the notebook
+    correspond to an EARLIER collection session (26 missing futures months);
+    on the canonical CSV those series fall inside the 3×IQR fences.
+    Documented as execution-session drift — see the Data Cleaning page.
     """
     _, log = winsorise_3iqr(rd.raw)
     got = dict(zip(log["Variable"], log["N capped"]))
     assert got.get("GDP_Growth") == 9
-    for var in ("VIX", "IndustrialProd", "OPEC_Prod", "OECD_Demand"):
+    assert got.get("VIX") == 2
+    for var in ("IndustrialProd", "OPEC_Prod", "OECD_Demand"):
         assert got.get(var, 0) == 0  # inside fences on the canonical CSV
 
 

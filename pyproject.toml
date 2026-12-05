@@ -1,0 +1,22 @@
+[project]
+name = "crudecortex"
+version = "2.0.0"
+description = "Crude-oil research, live simulation and risk analytics"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "S"]
+ignore = ["E501", "S101", "S311", "B008", "E402", "I001", "S608"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "B"]
+"views/*" = ["E402", "B018"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning"]

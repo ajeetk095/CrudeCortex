@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import pandas as pd
 
-from core.analytics import RAW_CSV, START, END
+from crudecortex.research.analytics import RAW_CSV, START, END
 
 
 def main() -> None:
