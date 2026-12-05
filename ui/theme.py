@@ -40,7 +40,7 @@ CSS = f"""
 /* ---------- page canvas & grid ---------- */
 .stApp {{ background: linear-gradient(180deg,{BG} 0%,{BG_SOFT} 100%); color:{NAVY}; }}
 [data-testid="stMainBlockContainer"], .block-container {{
-  max-width:{CONTENT_MAX_WIDTH}; padding-top:1rem; padding-bottom:2rem;
+  max-width:{CONTENT_MAX_WIDTH}; padding-top:4.5rem; padding-bottom:2rem;
   padding-left:clamp(1rem,3vw,2.5rem); padding-right:clamp(1rem,3vw,2.5rem); }}
 h1,h2,h3,h4 {{ color:{NAVY}; letter-spacing:-.01em; }}
 h1 {{ font-weight:800 !important; font-size:clamp(1.6rem,3.2vw,2.3rem) !important; }}
@@ -51,10 +51,22 @@ a {{ color:{PRIMARY_DARK}; }}
 :focus-visible {{ outline:3px solid {BLUE} !important; outline-offset:2px !important; border-radius:6px; }}
 @media (prefers-reduced-motion: reduce) {{ * {{ animation:none !important; transition:none !important; }} }}
 
+/* Streamlit's own fixed toolbar: keep it above the content, readable, never overlapping our header */
+[data-testid="stHeader"] {{ background:rgba(251,249,245,.94); backdrop-filter:blur(6px); z-index:999; height:3.5rem; }}
+
 /* ---------- header (global, lightweight) ---------- */
 .st-key-app_header {{
+  overflow:visible; position:relative; z-index:5;
   background:{SURFACE}; border:1px solid {BORDER}; border-radius:{RADIUS};
   box-shadow:{SHADOW}; padding:.55rem .9rem; margin-bottom:.9rem; }}
+/* header buttons: never truncate ("Acco…") or wrap labels */
+.st-key-app_header [data-testid="stPopover"] > button,
+.st-key-app_header [data-testid="stPopoverButton"],
+.st-key-app_header button {{ width:100%; white-space:nowrap; min-height:2.5rem; }}
+.st-key-app_header button p {{ white-space:nowrap; overflow:visible; text-overflow:clip; }}
+.st-key-app_header [data-testid="stColumn"] {{ min-width:0; }}
+.st-key-app_header [data-testid="stSelectbox"] {{ min-width:11rem; }}
+.cc-chip {{ max-width:100%; overflow:hidden; text-overflow:ellipsis; }}
 .cc-brand {{ display:flex; align-items:center; gap:.55rem; line-height:1.15; }}
 .cc-brand .mark {{ font-size:1.6rem; }}
 .cc-brand .name {{ font-weight:900; font-size:1.15rem; color:{PRIMARY_DARK}; letter-spacing:.02em; }}
@@ -123,13 +135,18 @@ div.stButton > button[kind="secondary"]:hover, .stDownloadButton > button:hover 
 .st-key-app_footer a {{ color:{PRIMARY_DARK}; text-decoration:underline; }}
 
 /* ---------- responsive ---------- */
-@media (max-width: 900px) {{
+@media (max-width: 1100px) {{
   .st-key-app_header [data-testid="stHorizontalBlock"] {{ flex-wrap:wrap; gap:.5rem; }}
+  .st-key-app_header [data-testid="stColumn"] {{ min-width:30% !important; flex:1 1 30% !important; }}
+  .st-key-app_header [data-testid="stColumn"]:first-child {{ flex-basis:100% !important; }}
+}}
+@media (max-width: 900px) {{
   .st-key-app_header [data-testid="stColumn"] {{ min-width:46% !important; flex:1 1 46% !important; }}
   .cc-hero {{ padding:1.1rem; }}
 }}
 @media (max-width: 640px) {{
   .cc-brand .tag {{ display:none; }}
+  .block-container, [data-testid="stMainBlockContainer"] {{ padding-top:4rem; }}
   [data-testid="stMetricValue"] {{ font-size:1.4rem !important; }}
 }}
 </style>

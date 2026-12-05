@@ -36,7 +36,7 @@ def render_header(page_objs: dict) -> None:
 
     with st.container(key="app_header"):
         c_brand, c_search, c_status, c_alert, c_user = st.columns(
-            [3.2, 3.4, 2.6, 1.5, 1.5], vertical_alignment="center")
+            [2.8, 3.2, 2.6, 1.9, 1.9], vertical_alignment="center")
         c_brand.markdown(
             f"<div class='cc-brand'><span class='mark' aria-hidden='true'>🧠🛢️</span>"
             f"<div><div class='name'>{APP_NAME.upper()}</div>"
