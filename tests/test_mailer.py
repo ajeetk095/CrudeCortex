@@ -1,5 +1,7 @@
 """Gmail contact-form delivery — SMTP is always mocked."""
 import smtplib
+import sys
+from types import SimpleNamespace
 from unittest import mock
 
 import pytest
@@ -54,3 +56,25 @@ def test_password_with_spaces_is_normalised(monkeypatch):
     monkeypatch.setenv("GMAIL_USER", "u@gmail.com"); monkeypatch.setenv("GMAIL_APP_PASSWORD", "abcd efgh ijkl mnop")
     from crudecortex.config import mail_settings
     assert mail_settings().app_password == "abcdefghijklmnop" and mail_settings().configured
+
+
+@pytest.mark.parametrize(("secrets", "expected_user", "expected_password", "expected_recipient"), [
+    ({"smtp": {"host": "smtp.gmail.com", "port": 465, "user": "smtp@gmail.com", "password": "abcd efgh ijkl mnop"}},
+     "smtp@gmail.com", "abcdefghijklmnop", "smtp@gmail.com"),
+    ({"email": {"smtp_host": "smtp.gmail.com", "smtp_port": 465, "username": "email@gmail.com",
+                "password": "abcdefghijklmnop", "to_address": "inbox@gmail.com"}},
+     "email@gmail.com", "abcdefghijklmnop", "inbox@gmail.com"),
+])
+def test_nested_streamlit_mail_secrets_are_supported(monkeypatch, secrets, expected_user, expected_password, expected_recipient):
+    # Remove flat environment overrides to verify Streamlit's nested TOML path.
+    monkeypatch.delenv("GMAIL_USER", raising=False)
+    monkeypatch.delenv("GMAIL_APP_PASSWORD", raising=False)
+    monkeypatch.delenv("CONTACT_RECIPIENT", raising=False)
+    monkeypatch.setitem(sys.modules, "streamlit", SimpleNamespace(secrets=secrets))
+
+    from crudecortex.config import mail_settings
+    settings = mail_settings()
+    assert settings.configured
+    assert settings.user == expected_user
+    assert settings.app_password == expected_password
+    assert settings.recipient == expected_recipient

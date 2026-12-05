@@ -33,6 +33,29 @@ def get_secret(key: str, default: str | None = None) -> str | None:
     return default
 
 
+def _get_nested_secret(section: str, key: str) -> str | None:
+    """Read a value from a supported TOML section without exposing it."""
+    try:  # pragma: no cover - depends on a Streamlit runtime
+        import streamlit as st
+        values = st.secrets.get(section, {})
+        value = values.get(key) if hasattr(values, "get") else None
+        return str(value).strip() if value else None
+    except Exception:
+        return None
+
+
+def _mail_credential(flat_key: str, nested_keys: tuple[tuple[str, str], ...]) -> str | None:
+    """Prefer documented flat keys, then accept common nested TOML layouts."""
+    value = get_secret(flat_key)
+    if value:
+        return value
+    for section, key in nested_keys:
+        value = _get_nested_secret(section, key)
+        if value:
+            return value
+    return None
+
+
 @dataclass(frozen=True)
 class MailSettings:
     user: str | None
@@ -48,11 +71,15 @@ class MailSettings:
 
 
 def mail_settings() -> MailSettings:
-    pwd = get_secret("GMAIL_APP_PASSWORD")
-    if pwd:                      # Google shows app passwords with spaces
-        pwd = pwd.replace(" ", "")
-    user = get_secret("GMAIL_USER")
-    recipient = get_secret("CONTACT_RECIPIENT", user or DEFAULT_CONTACT_RECIPIENT) or DEFAULT_CONTACT_RECIPIENT
+    # Flat GMAIL_* names remain the preferred configuration. Also support
+    # common Streamlit TOML sections so existing [smtp] / [email] setups work.
+    user = _mail_credential("GMAIL_USER", (("email", "username"), ("smtp", "user")))
+    pwd = _mail_credential("GMAIL_APP_PASSWORD", (("email", "password"), ("smtp", "password")))
+    if pwd:  # Google displays app passwords with spaces.
+        pwd = "".join(pwd.split())
+    recipient = (get_secret("CONTACT_RECIPIENT")
+                 or _get_nested_secret("email", "to_address")
+                 or user or DEFAULT_CONTACT_RECIPIENT)
     ack = (get_secret("CONTACT_SEND_ACK", "false") or "").lower() in ("1", "true", "yes")
     return MailSettings(user, pwd, recipient, send_ack=ack)
 
